@@ -1,0 +1,4 @@
+{
+  "block_types": ["rc_low_pass"],
+  "warning_codes_contains": ["orphan_net_in_list"]
+}

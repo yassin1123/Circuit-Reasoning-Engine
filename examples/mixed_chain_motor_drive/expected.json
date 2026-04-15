@@ -1,0 +1,4 @@
+{
+  "block_types": ["bulk_smoothing_capacitor", "decoupling_capacitor", "linear_regulator_stage", "low_side_nmos_switch", "reverse_polarity_diode"],
+  "warning_codes": []
+}

@@ -1,0 +1,10 @@
+{
+  "metadata": { "title": "Full-bridge (four-diode ring)" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "D1", "type": "diode", "pins": ["AC_P", "VDC_POS"] },
+    { "id": "D2", "type": "diode", "pins": ["VDC_POS", "AC_N"] },
+    { "id": "D3", "type": "diode", "pins": ["AC_N", "gnd"] },
+    { "id": "D4", "type": "diode", "pins": ["gnd", "AC_P"] }
+  ]
+}

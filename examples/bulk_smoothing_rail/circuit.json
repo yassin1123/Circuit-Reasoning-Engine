@@ -1,0 +1,8 @@
+{
+  "metadata": { "title": "Bulk capacitor on VDC rail" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "V1", "type": "voltage_source", "value": "12V", "pins": ["VDC", "gnd"] },
+    { "id": "C1", "type": "capacitor", "value": "47uF", "pins": ["VDC", "gnd"] }
+  ]
+}

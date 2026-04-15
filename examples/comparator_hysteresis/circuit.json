@@ -1,0 +1,12 @@
+{
+  "metadata": { "title": "Comparator with positive feedback" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "U1", "type": "opamp", "pins": [
+      { "name": "+", "node": "th" },
+      { "name": "-", "node": "sense" },
+      { "name": "out", "node": "cmp_out" }
+    ] },
+    { "id": "Rh", "type": "resistor", "value": "220k", "pins": ["cmp_out", "th"] }
+  ]
+}

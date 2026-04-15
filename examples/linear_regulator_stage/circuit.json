@@ -1,0 +1,11 @@
+{
+  "metadata": { "title": "LDO stage" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "Ureg", "type": "reg", "pins": [
+      { "name": "in", "node": "vin" },
+      { "name": "out", "node": "v3v3" },
+      { "name": "gnd", "node": "gnd" }
+    ] }
+  ]
+}

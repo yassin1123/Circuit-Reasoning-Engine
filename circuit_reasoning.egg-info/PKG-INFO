@@ -1,0 +1,119 @@
+Metadata-Version: 2.4
+Name: circuit-reasoning
+Version: 0.2.0
+Summary: Hybrid circuit topology reasoning: motifs, rails, confidence, JSON + Markdown reports.
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: networkx>=3.2
+Requires-Dist: sympy>=1.12
+Requires-Dist: pydantic>=2.5
+Provides-Extra: dev
+Requires-Dist: pytest>=7.4; extra == "dev"
+Requires-Dist: httpx>=0.26; extra == "dev"
+Provides-Extra: demo
+Requires-Dist: fastapi>=0.110; extra == "demo"
+Requires-Dist: uvicorn[standard]>=0.27; extra == "demo"
+
+# Circuit Reasoning Engine
+
+Deterministic hybrid reasoning over circuit topology: **normalize → graph → rails → motifs → deduplication → parameters → bias hints → confidence → warnings → reports** (JSON + Markdown). Optional LLM narration is **facts-only** on top of structured output—never used for core detection.
+
+## What it does
+
+- Ingest **JSON** (canonical component list) or a **minimal SPICE** subset (two-terminal R/C/L/V).
+- Build a **bipartite** component–net graph (`networkx`).
+- Heuristic **rail** classification from net names and voltage sources.
+- Detect **functional motifs** (see [docs/supported_motifs.md](docs/supported_motifs.md)).
+- Compute **engineering numbers** (gain, \(f_c\), divider ratio, base bias when inferable).
+- Emit **warnings** (missing flyback, high gain, parse issues, validation, etc.).
+- Produce **structured JSON**, **Markdown** (multiple modes), and optional **export** profiles.
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+pip install -e ".[dev]"   # optional: pytest
+pytest -q
+python -m circuit_reasoning --demo
+```
+
+### Programmatic use
+
+```python
+from circuit_reasoning import analyze_circuit, report_to_json_dict
+from circuit_reasoning.reporting import render_all_reports
+
+rep = analyze_circuit({"ground_net": "gnd", "components": [...]})
+print(rep.markdown_engineering)
+machine = report_to_json_dict(rep, mode="machine")
+```
+
+## Example input (JSON)
+
+```json
+{
+  "metadata": { "title": "RC low-pass" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "R1", "type": "resistor", "value": "1k", "pins": ["in", "out"] },
+    { "id": "C1", "type": "capacitor", "value": "100nF", "pins": ["out", "gnd"] }
+  ]
+}
+```
+
+## Example output (truncated JSON)
+
+```json
+{
+  "circuit_title": "RC low-pass",
+  "rails": { "ground_net": "gnd", "positive_supply_nets": [], "return_nets": ["gnd"] },
+  "graph": { "num_components": 2, "num_nets": 3, "num_edges": 4 },
+  "confidence": 0.82,
+  "blocks": [
+    {
+      "block_type": "rc_low_pass",
+      "confidence": 0.82,
+      "match_features": ["topology_series_shunt"],
+      "parameters": { "calculations": { "fc_hz": 1591.5 } }
+    }
+  ],
+  "warnings": []
+}
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+  JSON[JSON or SPICE] --> N[normalize + validate]
+  N --> G[graph]
+  G --> R[rails]
+  R --> M[motifs + conflicts]
+  M --> C[confidence]
+  C --> W[warnings]
+  W --> OUT[JSON / Markdown]
+```
+
+See [docs/architecture.md](docs/architecture.md).
+
+## Examples folder
+
+Gold-style fixtures live under `examples/*/circuit.json` with `expected.json` for regression checks. Run `pytest` or `python -m eval.harness`.
+
+## Limitations
+
+- Op-amp motifs expect pin names `+`, `-`, `out` (or three pins in that order).
+- SPICE support is **two-terminal devices only**; no subcircuits.
+- Heuristic rails and signal flow are **best-effort**, not SPICE-accurate.
+- Visual overlay requires optional `layout` on components (see schema in `demo/`).
+
+## Roadmap
+
+- Richer KiCad / extraction JSON adapters.
+- Full motif library (power, protection, MOSFET drivers).
+- Stronger DC / tolerance modeling.
+- Hosted demo and CI benchmarks.
+
+## License
+
+See repository policy (add a `LICENSE` file if you distribute).

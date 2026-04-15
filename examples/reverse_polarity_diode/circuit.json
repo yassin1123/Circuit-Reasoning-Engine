@@ -1,0 +1,7 @@
+{
+  "metadata": { "title": "Series diode on USB-style input" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "D1", "type": "diode", "pins": ["VUSB_in", "VOUT_SYS"] }
+  ]
+}

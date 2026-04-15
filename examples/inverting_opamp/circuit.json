@@ -1,0 +1,17 @@
+{
+  "metadata": { "title": "Inverting amplifier" },
+  "ground_net": "gnd",
+  "components": [
+    {
+      "id": "U1",
+      "type": "opamp",
+      "pins": [
+        { "name": "+", "node": "gnd" },
+        { "name": "-", "node": "ninv" },
+        { "name": "out", "node": "vout" }
+      ]
+    },
+    { "id": "Rin", "type": "resistor", "value": "1k", "pins": ["sig", "ninv"] },
+    { "id": "Rf", "type": "resistor", "value": "10k", "pins": ["vout", "ninv"] }
+  ]
+}

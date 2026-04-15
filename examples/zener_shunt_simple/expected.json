@@ -1,0 +1,7 @@
+{
+  "block_types": ["zener_shunt_regulator"],
+  "calculations_checks": [
+    { "block_type": "zener_shunt_regulator", "path": "parameters.nominal_zener_v", "min": 5.0, "max": 5.2 }
+  ],
+  "warning_codes": []
+}

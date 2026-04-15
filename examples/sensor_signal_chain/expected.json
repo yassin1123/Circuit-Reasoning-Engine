@@ -1,0 +1,9 @@
+{
+  "block_types": ["non_inverting_amplifier", "rc_low_pass", "voltage_divider"],
+  "calculations_checks": [
+    { "block_type": "voltage_divider", "path": "parameters.calculations.divider_output_ratio", "min": 0.48, "max": 0.52 },
+    { "block_type": "rc_low_pass", "path": "parameters.calculations.fc_hz", "min": 1400, "max": 1800 },
+    { "block_type": "non_inverting_amplifier", "path": "parameters.calculations.gain_linear", "min": 10.5, "max": 11.5 }
+  ],
+  "warning_codes": []
+}

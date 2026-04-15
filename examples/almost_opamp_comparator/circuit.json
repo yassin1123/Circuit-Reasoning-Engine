@@ -1,0 +1,7 @@
+{
+  "metadata": { "title": "3-pin IC without passive feedback (ambiguous)" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "U9", "type": "ic", "pins": [{ "name": "+", "node": "a" }, { "name": "-", "node": "b" }, { "name": "out", "node": "o" }] }
+  ]
+}

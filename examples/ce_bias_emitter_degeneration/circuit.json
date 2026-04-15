@@ -1,0 +1,19 @@
+{
+  "metadata": { "title": "NPN bias divider + emitter degeneration (not a saturated switch)" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "V1", "type": "voltage_source", "value": "12V", "pins": ["vcc", "gnd"] },
+    { "id": "Rb1", "type": "resistor", "value": "100k", "pins": ["vcc", "base"] },
+    { "id": "Rb2", "type": "resistor", "value": "47k", "pins": ["base", "gnd"] },
+    {
+      "id": "Q1",
+      "type": "bjt",
+      "pins": [
+        { "name": "c", "node": "vcc" },
+        { "name": "b", "node": "base" },
+        { "name": "e", "node": "emit" }
+      ]
+    },
+    { "id": "Re", "type": "resistor", "value": "1k", "pins": ["emit", "gnd"] }
+  ]
+}

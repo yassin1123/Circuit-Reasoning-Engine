@@ -1,0 +1,17 @@
+{
+  "metadata": { "title": "Non-inverting gain stage" },
+  "ground_net": "gnd",
+  "components": [
+    {
+      "id": "U1",
+      "type": "opamp",
+      "pins": [
+        { "name": "+", "node": "vin" },
+        { "name": "-", "node": "ninv" },
+        { "name": "out", "node": "vout" }
+      ]
+    },
+    { "id": "Rf", "type": "resistor", "value": "100k", "pins": ["vout", "ninv"] },
+    { "id": "Rg", "type": "resistor", "value": "10k", "pins": ["ninv", "gnd"] }
+  ]
+}

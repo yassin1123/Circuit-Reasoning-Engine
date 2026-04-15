@@ -1,0 +1,9 @@
+{
+  "metadata": { "title": "AGND alias folded to ground_net" },
+  "ground_net": "gnd",
+  "nodes": ["orph_unused"],
+  "components": [
+    { "id": "R1", "type": "resistor", "value": "1k", "pins": ["in", "tap"] },
+    { "id": "C1", "type": "capacitor", "value": "100nF", "pins": ["tap", "AGND"] }
+  ]
+}

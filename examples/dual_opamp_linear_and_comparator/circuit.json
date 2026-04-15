@@ -1,0 +1,13 @@
+{
+  "metadata": { "title": "Dual: closed-loop amp + open-loop comparator candidate" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "V1", "type": "voltage_source", "value": "5V", "pins": ["vcc", "gnd"] },
+    { "id": "U1", "type": "opamp", "pins": [{ "name": "+", "node": "vin" }, { "name": "-", "node": "n1" }, { "name": "out", "node": "vout" }] },
+    { "id": "Rf", "type": "resistor", "value": "100k", "pins": ["vout", "n1"] },
+    { "id": "Rg", "type": "resistor", "value": "10k", "pins": ["n1", "gnd"] },
+    { "id": "U2", "type": "opamp", "pins": [{ "name": "+", "node": "va" }, { "name": "-", "node": "vb" }, { "name": "out", "node": "vout2" }] },
+    { "id": "R1", "type": "resistor", "value": "10k", "pins": ["va", "vcc"] },
+    { "id": "R2", "type": "resistor", "value": "10k", "pins": ["vb", "gnd"] }
+  ]
+}

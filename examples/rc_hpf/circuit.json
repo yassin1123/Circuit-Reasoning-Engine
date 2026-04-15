@@ -1,0 +1,8 @@
+{
+  "metadata": { "title": "RC high-pass" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "C1", "type": "capacitor", "value": "1uF", "pins": ["in", "mid"] },
+    { "id": "R1", "type": "resistor", "value": "1k", "pins": ["mid", "gnd"] }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "metadata": { "title": "Malformed op-amp (missing out pin)" },
+  "ground_net": "gnd",
+  "components": [
+    {
+      "id": "U1",
+      "type": "opamp",
+      "pins": [
+        { "name": "+", "node": "a" },
+        { "name": "-", "node": "b" }
+      ]
+    }
+  ]
+}

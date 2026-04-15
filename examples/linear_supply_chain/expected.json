@@ -1,0 +1,14 @@
+{
+  "block_types": [
+    "bridge_rectifier",
+    "bulk_smoothing_capacitor",
+    "decoupling_capacitor",
+    "reverse_polarity_diode",
+    "zener_shunt_regulator"
+  ],
+  "calculations_checks": [
+    { "block_type": "zener_shunt_regulator", "path": "parameters.nominal_zener_v", "min": 5.0, "max": 5.2 },
+    { "block_type": "bulk_smoothing_capacitor", "path": "parameters.capacitance_f", "min": 200e-6, "max": 240e-6 }
+  ],
+  "warning_codes": []
+}

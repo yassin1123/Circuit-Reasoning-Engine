@@ -1,0 +1,7 @@
+{
+  "block_types": ["common_emitter_amplifier", "voltage_divider"],
+  "calculations_checks": [
+    { "block_type": "voltage_divider", "path": "parameters.calculations.divider_output_ratio", "min": 0.3, "max": 0.34 }
+  ],
+  "warning_codes": []
+}

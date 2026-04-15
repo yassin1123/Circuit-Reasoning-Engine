@@ -1,0 +1,18 @@
+{
+  "metadata": { "title": "Sensor chain plus CE transistor" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "Vs", "type": "voltage_source", "value": "5V", "pins": ["vcc", "gnd"] },
+    { "id": "R1", "type": "resistor", "value": "10k", "pins": ["vcc", "vmid"] },
+    { "id": "R2", "type": "resistor", "value": "10k", "pins": ["vmid", "gnd"] },
+    { "id": "Cac", "type": "capacitor", "value": "100nF", "pins": ["sensor", "base"] },
+    { "id": "Q1", "type": "bjt", "pins": [
+      { "name": "c", "node": "vout" },
+      { "name": "b", "node": "base" },
+      { "name": "e", "node": "emit" }
+    ] },
+    { "id": "Rc", "type": "resistor", "value": "4.7k", "pins": ["vcc", "vout"] },
+    { "id": "Re", "type": "resistor", "value": "1k", "pins": ["emit", "gnd"] },
+    { "id": "Rb", "type": "resistor", "value": "100k", "pins": ["base", "gnd"] }
+  ]
+}

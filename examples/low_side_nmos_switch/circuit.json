@@ -1,0 +1,12 @@
+{
+  "metadata": { "title": "Low-side NMOS switch" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "M1", "type": "mosfet", "pins": [
+      { "name": "d", "node": "load" },
+      { "name": "g", "node": "gate" },
+      { "name": "s", "node": "gnd" }
+    ] },
+    { "id": "Rg", "type": "resistor", "value": "100", "pins": ["gate", "GPIO2"] }
+  ]
+}

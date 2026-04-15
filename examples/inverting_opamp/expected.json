@@ -1,0 +1,7 @@
+{
+  "block_types": ["inverting_amplifier"],
+  "calculations_checks": [
+    { "block_type": "inverting_amplifier", "path": "parameters.calculations.gain_linear", "min": -11, "max": -9 }
+  ],
+  "warning_codes": []
+}

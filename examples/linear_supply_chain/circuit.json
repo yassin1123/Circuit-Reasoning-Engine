@@ -1,0 +1,15 @@
+{
+  "metadata": { "title": "Linear supply sketch: bridge + bulk + zener + series input diode" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "D1", "type": "diode", "pins": ["AC_P", "B"] },
+    { "id": "D2", "type": "diode", "pins": ["B", "AC_N"] },
+    { "id": "D3", "type": "diode", "pins": ["AC_N", "C"] },
+    { "id": "D4", "type": "diode", "pins": ["C", "AC_P"] },
+    { "id": "V1", "type": "voltage_source", "value": "12V", "pins": ["VDC", "gnd"] },
+    { "id": "Rser", "type": "resistor", "value": "100", "pins": ["VDC", "VREG"] },
+    { "id": "Z1", "type": "zener", "value": "5.1V", "pins": ["VREG", "gnd"] },
+    { "id": "Cb", "type": "capacitor", "value": "220uF", "pins": ["VDC", "gnd"] },
+    { "id": "Din", "type": "diode", "pins": ["VUSB_in", "VDC"] }
+  ]
+}

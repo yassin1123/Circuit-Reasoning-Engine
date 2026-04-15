@@ -1,0 +1,4 @@
+{
+  "block_types": ["common_emitter_amplifier", "rc_high_pass", "voltage_divider"],
+  "warning_codes": []
+}

@@ -1,0 +1,16 @@
+{
+  "metadata": { "title": "NPN low-side switch", "assumed_supply_voltage_v": 5.0 },
+  "ground_net": "gnd",
+  "components": [
+    {
+      "id": "Q1",
+      "type": "bjt",
+      "pins": [
+        { "name": "c", "node": "load" },
+        { "name": "b", "node": "bdrv" },
+        { "name": "e", "node": "gnd" }
+      ]
+    },
+    { "id": "Rb", "type": "resistor", "value": "10k", "pins": ["bdrv", "gpio"] }
+  ]
+}

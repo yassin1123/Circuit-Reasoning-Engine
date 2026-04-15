@@ -1,0 +1,11 @@
+networkx>=3.2
+sympy>=1.12
+pydantic>=2.5
+
+[demo]
+fastapi>=0.110
+uvicorn[standard]>=0.27
+
+[dev]
+pytest>=7.4
+httpx>=0.26

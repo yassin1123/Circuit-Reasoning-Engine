@@ -1,0 +1,7 @@
+{
+  "block_types": ["bulk_smoothing_capacitor", "decoupling_capacitor"],
+  "calculations_checks": [
+    { "block_type": "bulk_smoothing_capacitor", "path": "parameters.capacitance_f", "min": 40e-6, "max": 55e-6 }
+  ],
+  "warning_codes": []
+}

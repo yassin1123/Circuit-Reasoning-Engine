@@ -1,0 +1,4 @@
+{
+  "block_types": ["comparator_like"],
+  "warning_codes_contains": ["low_confidence_comparator", "decoupling_unverified"]
+}

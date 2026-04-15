@@ -1,0 +1,13 @@
+{
+  "metadata": { "title": "Emitter follower stage" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "V1", "type": "voltage_source", "value": "12V", "pins": ["vcc", "gnd"] },
+    { "id": "Q1", "type": "bjt", "pins": [
+      { "name": "c", "node": "vcc" },
+      { "name": "b", "node": "vin" },
+      { "name": "e", "node": "vout" }
+    ] },
+    { "id": "Rload", "type": "resistor", "value": "1k", "pins": ["vout", "gnd"] }
+  ]
+}

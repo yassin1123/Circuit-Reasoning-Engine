@@ -1,0 +1,4 @@
+{
+  "block_types": ["comparator_with_hysteresis"],
+  "warning_codes": []
+}

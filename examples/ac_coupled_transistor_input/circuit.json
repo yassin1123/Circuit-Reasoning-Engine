@@ -1,0 +1,8 @@
+{
+  "metadata": { "title": "AC coupling into biased base" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "C1", "type": "capacitor", "value": "100nF", "pins": ["sig_in", "base"] },
+    { "id": "Rb", "type": "resistor", "value": "100k", "pins": ["base", "gnd"] }
+  ]
+}

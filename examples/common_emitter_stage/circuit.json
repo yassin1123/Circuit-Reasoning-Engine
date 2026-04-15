@@ -1,0 +1,14 @@
+{
+  "metadata": { "title": "Common-emitter amplifier" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "V1", "type": "voltage_source", "value": "12V", "pins": ["vcc", "gnd"] },
+    { "id": "Q1", "type": "bjt", "pins": [
+      { "name": "c", "node": "vc" },
+      { "name": "b", "node": "vb" },
+      { "name": "e", "node": "ve" }
+    ] },
+    { "id": "Rc", "type": "resistor", "value": "4.7k", "pins": ["vcc", "vc"] },
+    { "id": "Re", "type": "resistor", "value": "1k", "pins": ["ve", "gnd"] }
+  ]
+}

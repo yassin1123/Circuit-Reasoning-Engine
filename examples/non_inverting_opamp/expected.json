@@ -1,0 +1,7 @@
+{
+  "block_types": ["non_inverting_amplifier"],
+  "calculations_checks": [
+    { "block_type": "non_inverting_amplifier", "path": "parameters.calculations.gain_linear", "min": 10.5, "max": 11.5 }
+  ],
+  "warning_codes": ["decoupling_unverified"]
+}

@@ -1,0 +1,18 @@
+{
+  "metadata": { "title": "Relay-style driver with flyback to rail" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "Vs", "type": "voltage_source", "value": "12V", "pins": ["VCC", "gnd"] },
+    {
+      "id": "Q1",
+      "type": "bjt",
+      "pins": [
+        { "name": "c", "node": "load" },
+        { "name": "b", "node": "bdrv" },
+        { "name": "e", "node": "gnd" }
+      ]
+    },
+    { "id": "Rb", "type": "resistor", "value": "2.2k", "pins": ["bdrv", "GPIO3"] },
+    { "id": "D1", "type": "diode", "pins": ["load", "VCC"] }
+  ]
+}

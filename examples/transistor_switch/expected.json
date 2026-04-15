@@ -1,0 +1,4 @@
+{
+  "block_types": ["transistor_switch"],
+  "warning_codes": ["missing_flyback"]
+}

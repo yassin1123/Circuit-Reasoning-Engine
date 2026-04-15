@@ -1,0 +1,7 @@
+{
+  "metadata": { "title": "Zener clamp on ADC line" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "Z1", "type": "zener", "value": "5.1V", "pins": ["adc_in", "gnd"] }
+  ]
+}

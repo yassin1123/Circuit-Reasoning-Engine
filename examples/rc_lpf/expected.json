@@ -1,0 +1,7 @@
+{
+  "block_types": ["rc_low_pass"],
+  "calculations_checks": [
+    { "block_type": "rc_low_pass", "path": "parameters.calculations.fc_hz", "min": 1500, "max": 1700 }
+  ],
+  "warning_codes": []
+}

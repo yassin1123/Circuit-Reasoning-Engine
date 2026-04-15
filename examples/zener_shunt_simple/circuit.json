@@ -1,0 +1,9 @@
+{
+  "metadata": { "title": "Zener shunt regulator sketch" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "V1", "type": "voltage_source", "value": "12V", "pins": ["vdc", "gnd"] },
+    { "id": "R1", "type": "resistor", "value": "470", "pins": ["vdc", "vreg"] },
+    { "id": "Z1", "type": "zener", "value": "5.1V", "pins": ["vreg", "gnd"] }
+  ]
+}

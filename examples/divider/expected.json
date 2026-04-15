@@ -1,0 +1,7 @@
+{
+  "block_types": ["voltage_divider"],
+  "calculations_checks": [
+    { "block_type": "voltage_divider", "path": "parameters.calculations.divider_output_ratio", "min": 0.09, "max": 0.11 }
+  ],
+  "warning_codes": []
+}

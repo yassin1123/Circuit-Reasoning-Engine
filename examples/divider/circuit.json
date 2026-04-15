@@ -1,0 +1,8 @@
+{
+  "metadata": { "title": "Voltage divider" },
+  "ground_net": "gnd",
+  "components": [
+    { "id": "R1", "type": "resistor", "value": "9k", "pins": ["vin", "vout"] },
+    { "id": "R2", "type": "resistor", "value": "1k", "pins": ["vout", "gnd"] }
+  ]
+}

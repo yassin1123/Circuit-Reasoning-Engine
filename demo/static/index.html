@@ -1,0 +1,773 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Circuit Reasoning Engine</title>
+  <script src="https://unpkg.com/cytoscape@3.28.1/dist/cytoscape.min.js"></script>
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --panel-soft: #f9fafb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-title { font-size: 22px; font-weight: 700; margin: 0; }
+    .brand-sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn, select {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: transparent;
+      padding: 10px 14px;
+      font-weight: 600;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .metric-label { color: var(--muted); font-size: 12px; }
+    .metric-val { margin-top: 2px; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr) 390px;
+      gap: 12px;
+      min-height: calc(100vh - 220px);
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      min-height: 120px;
+    }
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .status-ribbon {
+      margin: 0 0 10px;
+      border: 1px solid var(--blue-soft);
+      background: #eff6ff;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #1d4ed8;
+    }
+
+    .left-rail { display: grid; gap: 10px; align-content: start; }
+    textarea {
+      width: 100%;
+      min-height: 240px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--panel-soft);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      padding: 8px;
+      color: var(--text);
+      resize: vertical;
+    }
+    details > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+    .left-meta { font-size: 12px; color: var(--muted); }
+
+    .center {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--blue-soft); border-color: #bfdbfe; color: #1d4ed8; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    #cy {
+      height: 470px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #fbfcff;
+    }
+    .graph-placeholder {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      min-height: 470px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 16px;
+    }
+    .block-strip-controls { display: flex; gap: 8px; margin-top: 10px; }
+    .block-strip {
+      margin-top: 10px;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(210px, 230px);
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .block-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--panel);
+      padding: 10px;
+      cursor: pointer;
+    }
+    .block-card.active { border-color: #93c5fd; box-shadow: inset 0 0 0 1px #bfdbfe; background: #f8fbff; }
+    .block-type { font-size: 13px; font-weight: 700; color: #1e3a8a; }
+    .block-summary { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+    .conf-line { height: 6px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+    .conf-line > i { display: block; height: 100%; background: var(--blue); }
+    .chips { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip { border: 1px solid var(--border); border-radius: 999px; font-size: 11px; color: var(--muted); padding: 2px 7px; }
+
+    .right-inspector { display: grid; gap: 10px; align-content: start; }
+    .empty-note {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .kv { display: grid; gap: 4px; font-size: 13px; }
+    .kv .k { color: var(--muted); font-size: 12px; }
+    .list { margin: 0; padding-left: 18px; font-size: 13px; }
+    .warn-group { display: grid; gap: 8px; }
+    .warn-card, .rec-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      background: var(--panel-soft);
+      font-size: 13px;
+    }
+    .sev-risk { border-color: #fecaca; background: #fff1f2; }
+    .sev-warning { border-color: #fde68a; background: #fff7ed; }
+    .sev-info { border-color: #bfdbfe; background: #eff6ff; }
+    .report-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--panel-soft);
+      padding: 10px;
+      white-space: pre-wrap;
+      font-size: 12px;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    @media (max-width: 1300px) {
+      .workspace { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1 class="brand-title" id="pageTitle">Circuit Reasoning Engine</h1>
+        <p class="brand-sub">Understand, decompose, and modernize circuits</p>
+      </div>
+      <div class="top-actions">
+        <select id="sampleSel" aria-label="Examples"><option value="">Load example</option></select>
+        <input type="file" id="fileIn" accept=".json,application/json" />
+        <button type="button" class="btn" id="exportBtn">Export</button>
+        <button type="button" class="btn" id="settingsBtn">Settings</button>
+        <button type="button" class="btn-primary" id="go">Analyze Circuit</button>
+      </div>
+    </header>
+
+    <section class="summary">
+      <article class="metric"><div class="metric-label">Overall Confidence</div><div class="metric-val" id="sumConf">-</div></article>
+      <article class="metric"><div class="metric-label">Input Quality</div><div class="metric-val" id="sumInputQ">-</div></article>
+      <article class="metric"><div class="metric-label">Completeness</div><div class="metric-val" id="sumComp">-</div></article>
+      <article class="metric"><div class="metric-label">Regions Detected</div><div class="metric-val" id="sumRegions">-</div></article>
+      <article class="metric"><div class="metric-label">Likely Class</div><div class="metric-val" id="sumClass" style="font-size:18px">-</div></article>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel left-rail">
+        <h2 class="section-title">Input Workspace</h2>
+        <div class="left-meta" id="inputHealth">Input health: waiting for analyze</div>
+        <div class="left-meta" id="circuitMeta">Circuit metadata: -</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="resetBtn" type="button">Reset</button>
+          <button class="btn" id="pasteDemoBtn" type="button">Load Starter</button>
+        </div>
+        <details open>
+          <summary>JSON editor</summary>
+          <textarea id="inp" spellcheck="false"></textarea>
+        </details>
+      </aside>
+
+      <main class="panel center">
+        <h2 class="section-title">Circuit Understanding</h2>
+        <div class="status-ribbon" id="statusRibbon">Load a circuit and click Analyze Circuit.</div>
+
+        <div class="tabs" id="mainTabs">
+          <button class="tab-btn active" data-tab="topology">Topology</button>
+          <button class="tab-btn" data-tab="regions">Functional Regions</button>
+          <button class="tab-btn" data-tab="signal">Signal Flow</button>
+          <button class="tab-btn" data-tab="report">Report Preview</button>
+        </div>
+
+        <section class="tab-panel active" id="tab-topology">
+          <div id="cy"></div>
+        </section>
+        <section class="tab-panel" id="tab-regions">
+          <div class="graph-placeholder" id="regionsPanel">No region data yet.</div>
+        </section>
+        <section class="tab-panel" id="tab-signal">
+          <div class="graph-placeholder" id="signalPanel">No signal flow summary yet.</div>
+        </section>
+        <section class="tab-panel" id="tab-report">
+          <div class="tabs" id="reportTabs" style="margin-bottom:8px;">
+            <button class="tab-btn active" data-rpt="summary">Summary</button>
+            <button class="tab-btn" data-rpt="eng">Engineering</button>
+            <button class="tab-btn" data-rpt="exec">Executive</button>
+            <button class="tab-btn" data-rpt="json">JSON</button>
+          </div>
+          <pre class="report-card" id="reportView"></pre>
+        </section>
+
+        <div class="block-strip-controls">
+          <select id="blockSort"><option value="confidence">Sort: confidence</option><option value="type">Sort: type</option></select>
+          <select id="blockFilter"><option value="">Filter: all blocks</option></select>
+        </div>
+        <div class="block-strip" id="blockStrip"></div>
+      </main>
+
+      <aside class="panel right-inspector">
+        <h2 class="section-title">Analysis Inspector</h2>
+        <div id="inspectorEmpty" class="empty-note">Select a functional block to inspect.</div>
+
+        <section id="inspectorContent" style="display:none;">
+          <article class="panel" style="padding:10px; border-radius:12px;">
+            <h3 style="margin:0 0 8px; font-size:14px;">Block overview</h3>
+            <div class="kv">
+              <div><span class="k">Type:</span> <strong id="insType">-</strong></div>
+              <div><span class="k">Confidence:</span> <strong id="insConf">-</strong></div>
+              <div><span class="k">Summary:</span> <span id="insSummary">-</span></div>
+              <div><span class="k">Components:</span> <span id="insComponents">-</span></div>
+            </div>
+          </article>
+
+          <article class="panel" style="padding:10px; border-radius:12px;">
+            <h3 style="margin:0 0 8px; font-size:14px;">Why it was detected</h3>
+            <ul class="list" id="insEvidence"></ul>
+          </article>
+
+          <article class="panel" style="padding:10px; border-radius:12px;">
+            <h3 style="margin:0 0 8px; font-size:14px;">Electrical parameters</h3>
+            <ul class="list" id="insParams"></ul>
+          </article>
+
+          <article class="panel" style="padding:10px; border-radius:12px;">
+            <h3 style="margin:0 0 8px; font-size:14px;">Risks (selected block)</h3>
+            <div class="warn-group" id="insWarnings"></div>
+          </article>
+
+          <article class="panel" style="padding:10px; border-radius:12px;">
+            <h3 style="margin:0 0 8px; font-size:14px;">Modernization recommendations</h3>
+            <div class="warn-group" id="insModern"></div>
+          </article>
+        </section>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT = {
+      metadata: { title: 'RC low-pass' },
+      ground_net: 'gnd',
+      components: [
+        { id: 'R1', type: 'resistor', value: '1k', pins: ['in', 'out'] },
+        { id: 'C1', type: 'capacitor', value: '100nF', pins: ['out', 'gnd'] }
+      ]
+    };
+
+    let last = null;
+    let cy = null;
+    let shownBlocks = [];
+    let selectedBlockIdx = null;
+    let reportMode = 'summary';
+
+    const byId = (id) => document.getElementById(id);
+    const esc = (s) => {
+      const d = document.createElement('div');
+      d.textContent = String(s ?? '');
+      return d.innerHTML;
+    };
+
+    function classifyCircuit(blocks) {
+      const types = (blocks || []).map((b) => String(b.block_type || ''));
+      if (types.some((t) => t.includes('regulator') || t.includes('rectifier') || t.includes('zener') || t.includes('bulk'))) return 'Power supply';
+      if (types.some((t) => t.includes('amplifier') || t.includes('low_pass') || t.includes('high_pass'))) return 'Signal conditioning';
+      if (types.some((t) => t.includes('switch') || t.includes('driver') || t.includes('mos'))) return 'Switching/drive';
+      return types.length ? 'Mixed generic' : 'Unknown';
+    }
+
+    function updateSummary(full) {
+      byId('sumConf').textContent = full.confidence != null ? `${(full.confidence * 100).toFixed(0)}%` : '-';
+      byId('sumInputQ').textContent = full.input_quality_score != null ? `${(full.input_quality_score * 100).toFixed(0)}%` : '-';
+      byId('sumComp').textContent = full.analysis_completeness_score != null ? `${(full.analysis_completeness_score * 100).toFixed(0)}%` : '-';
+      byId('sumRegions').textContent = String((full.segments || []).length);
+      byId('sumClass').textContent = classifyCircuit(full.blocks || []);
+    }
+
+    function updateStatusRibbon(full) {
+      const blocks = (full.blocks || []).length;
+      const regions = (full.segments || []).length;
+      const conf = full.confidence != null ? `${(full.confidence * 100).toFixed(1)}%` : 'unknown';
+      byId('statusRibbon').textContent = `Detected ${blocks} functional blocks across ${regions} regions. Overall interpretation confidence is ${conf}.`;
+    }
+
+    function setInputMeta(data) {
+      const title = data?.metadata?.title || '(untitled)';
+      const comps = Array.isArray(data?.components) ? data.components.length : 0;
+      byId('circuitMeta').textContent = `Circuit metadata: ${title} · ${comps} components`;
+    }
+
+    function refreshFilterOptions(blocks) {
+      const sel = byId('blockFilter');
+      const prev = sel.value;
+      const types = [...new Set((blocks || []).map((b) => b.block_type))].sort();
+      sel.innerHTML = '<option value="">Filter: all blocks</option>' + types.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      if (types.includes(prev)) sel.value = prev;
+    }
+
+    function getDisplayedBlocks(full) {
+      let blocks = [...(full.blocks || [])];
+      const filter = byId('blockFilter').value;
+      const sort = byId('blockSort').value;
+      if (filter) blocks = blocks.filter((b) => b.block_type === filter);
+      if (sort === 'type') blocks.sort((a, b) => String(a.block_type).localeCompare(String(b.block_type)));
+      else blocks.sort((a, b) => (b.confidence || 0) - (a.confidence || 0));
+      return blocks;
+    }
+
+    function renderBlockStrip(blocks) {
+      const host = byId('blockStrip');
+      shownBlocks = blocks || [];
+      if (!shownBlocks.length) {
+        host.innerHTML = '<div class="empty-note">No blocks detected.</div>';
+        return;
+      }
+      host.innerHTML = shownBlocks.map((b, i) => {
+        const conf = Math.round((b.confidence || 0) * 100);
+        const chips = (b.match_features || []).slice(0, 3).map((x) => `<span class="chip">${esc(x)}</span>`).join('');
+        return `<article class="block-card ${selectedBlockIdx === i ? 'active' : ''}" data-idx="${i}">
+          <div class="block-type">${esc(b.block_type)}</div>
+          <div class="block-summary">${esc(b.human_summary || '')}</div>
+          <div class="conf-line"><i style="width:${conf}%"></i></div>
+          <div class="left-meta" style="margin-top:4px">Confidence ${conf}%</div>
+          <div class="chips">${chips}</div>
+        </article>`;
+      }).join('');
+      host.querySelectorAll('[data-idx]').forEach((el) => {
+        el.onclick = () => {
+          selectedBlockIdx = Number(el.getAttribute('data-idx'));
+          renderBlockStrip(shownBlocks);
+          highlightSelectedBlock();
+          renderInspector();
+        };
+      });
+    }
+
+    function buildCyElements(full) {
+      const c = full?.cytoscape;
+      if (!c?.elements) return [];
+      return [...(c.elements.nodes || []), ...(c.elements.edges || [])];
+    }
+
+    function renderGraph(full) {
+      const host = byId('cy');
+      if (!window.cytoscape) {
+        host.outerHTML = '<div class="graph-placeholder">Cytoscape failed to load.</div>';
+        return;
+      }
+      const elements = buildCyElements(full);
+      if (!elements.length) {
+        if (cy) { cy.destroy(); cy = null; }
+        host.innerHTML = '';
+        return;
+      }
+      if (cy) cy.destroy();
+      const hasPos = elements.some((x) => x.position);
+      cy = cytoscape({
+        container: host,
+        elements,
+        style: [
+          { selector: 'node', style: { label: 'data(label)', 'font-size': 10, color: '#334155', 'text-valign': 'center', 'text-halign': 'center' } },
+          { selector: 'node[kind = "component"]', style: { 'background-color': 'data(color)', shape: 'roundrectangle', width: 30, height: 24 } },
+          { selector: 'node[kind = "net"]', style: { 'background-color': '#94a3b8', shape: 'ellipse', width: 20, height: 20 } },
+          { selector: 'edge', style: { width: 1.2, 'line-color': '#cbd5e1', 'curve-style': 'haystack' } },
+          { selector: '.faded', style: { opacity: 0.2 } },
+          { selector: '.picked', style: { opacity: 1, 'background-color': '#2563eb', 'line-color': '#0891b2' } }
+        ],
+        layout: hasPos ? { name: 'preset', fit: true, padding: 16 } : { name: 'cose', fit: true, animate: false, randomize: false, componentSpacing: 40 }
+      });
+      cy.fit(undefined, 20);
+      highlightSelectedBlock();
+    }
+
+    function highlightSelectedBlock() {
+      if (!cy) return;
+      cy.elements().removeClass('faded').removeClass('picked');
+      if (selectedBlockIdx == null || !shownBlocks[selectedBlockIdx]) return;
+      const block = shownBlocks[selectedBlockIdx];
+      const ids = new Set((block.component_ids || []).map((c) => `comp:${c}`));
+      cy.nodes().forEach((n) => {
+        if (ids.has(n.id())) {
+          n.addClass('picked');
+          n.connectedEdges().addClass('picked');
+          n.neighborhood('node').addClass('picked');
+        } else {
+          n.addClass('faded');
+        }
+      });
+      cy.fit(cy.$('.picked'), 60);
+    }
+
+    function warningsForSelected(full, block) {
+      if (!block) return [full.warnings || [], []];
+      const cset = new Set(block.component_ids || []);
+      const related = [];
+      const global = [];
+      (full.warnings || []).forEach((w) => {
+        const r = (w.related_components || []).some((c) => cset.has(c));
+        if (r) related.push(w);
+        else global.push(w);
+      });
+      return [related, global];
+    }
+
+    function renderWarnCards(target, warnings) {
+      if (!warnings.length) {
+        target.innerHTML = '<div class="empty-note">No warnings in this scope.</div>';
+        return;
+      }
+      target.innerHTML = warnings.map((w) => {
+        const cls = w.severity === 'risk' ? 'sev-risk' : w.severity === 'warning' ? 'sev-warning' : 'sev-info';
+        const conf = w.confidence != null ? ` · ${(w.confidence * 100).toFixed(0)}%` : '';
+        return `<article class="warn-card ${cls}"><strong>${esc(w.code)}</strong>${conf}<div>${esc(w.message || '')}</div></article>`;
+      }).join('');
+    }
+
+    function renderRecCards(target, list) {
+      if (!list.length) {
+        target.innerHTML = '<div class="empty-note">No modernization suggestions for this scope.</div>';
+        return;
+      }
+      target.innerHTML = list.map((x) => `<article class="rec-card"><strong>Recommendation</strong><div>${esc(x)}</div><div class="left-meta">relevance: contextual</div></article>`).join('');
+    }
+
+    function renderInspector() {
+      const full = last?.json_full || {};
+      const block = selectedBlockIdx != null ? shownBlocks[selectedBlockIdx] : null;
+      const empty = byId('inspectorEmpty');
+      const content = byId('inspectorContent');
+      if (!block) {
+        empty.style.display = '';
+        content.style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      content.style.display = '';
+
+      byId('insType').textContent = block.block_type || '-';
+      byId('insConf').textContent = block.confidence != null ? `${Math.round(block.confidence * 100)}%` : '-';
+      byId('insSummary').textContent = block.human_summary || '-';
+      byId('insComponents').textContent = (block.component_ids || []).join(', ') || '-';
+
+      const ev = [...(block.evidence || []), ...(block.missing_features || []).map((x) => `Missing: ${x}`), ...(block.alternative_interpretations || []).map((x) => `Alternative: ${x}`), ...(block.rejected_hypotheses || []).map((x) => `Why-not: ${x}`)];
+      byId('insEvidence').innerHTML = (ev.length ? ev : ['No explicit evidence details.']).map((x) => `<li>${esc(x)}</li>`).join('');
+
+      const params = block.parameters || {};
+      const pEntries = [];
+      Object.keys(params).forEach((k) => {
+        const v = params[k];
+        if (k === 'calculations' && v && typeof v === 'object') {
+          Object.keys(v).forEach((ck) => pEntries.push(`${ck}: ${v[ck]}`));
+        } else if (typeof v !== 'object') {
+          pEntries.push(`${k}: ${v}`);
+        }
+      });
+      byId('insParams').innerHTML = (pEntries.length ? pEntries : ['No electrical parameter values for this block.']).map((x) => `<li>${esc(x)}</li>`).join('');
+
+      const [relatedWarn, globalWarn] = warningsForSelected(full, block);
+      renderWarnCards(byId('insWarnings'), relatedWarn.length ? relatedWarn : globalWarn.slice(0, 4));
+
+      const mh = [...(block.modernization_hints || []), ...(full.modernization_hints || [])];
+      renderRecCards(byId('insModern'), mh.slice(0, 6));
+    }
+
+    function renderRegions(full) {
+      const segs = full.segments || [];
+      if (!segs.length) {
+        byId('regionsPanel').textContent = 'No region segmentation available for this circuit.';
+        return;
+      }
+      byId('regionsPanel').innerHTML = segs.map((s) => `<div style="margin-bottom:8px;"><strong>${esc(s.label || s.segment_id)}</strong> · ${esc((s.component_ids || []).length)} parts · conf ${(Number(s.confidence || 0) * 100).toFixed(0)}%</div>`).join('');
+    }
+
+    function renderSignal(full) {
+      const sig = full.signal_path_summary || {};
+      const keys = Object.keys(sig);
+      if (!keys.length) {
+        byId('signalPanel').textContent = 'No signal-flow summary available for this circuit.';
+        return;
+      }
+      byId('signalPanel').innerHTML = keys.map((k) => `<div style="margin-bottom:8px;"><strong>${esc(k)}</strong>: ${esc(JSON.stringify(sig[k]))}</div>`).join('');
+    }
+
+    function renderReportView() {
+      if (!last) { byId('reportView').textContent = 'Run analysis to generate report previews.'; return; }
+      const full = last.json_full || {};
+      if (reportMode === 'eng') byId('reportView').textContent = last.markdown_engineering || '';
+      else if (reportMode === 'exec') byId('reportView').textContent = last.markdown_executive || '';
+      else if (reportMode === 'json') byId('reportView').textContent = JSON.stringify(full, null, 2);
+      else {
+        byId('reportView').textContent = [
+          `Title: ${full.circuit_title || '(untitled)'}`,
+          `Blocks: ${(full.blocks || []).length}`,
+          `Warnings: ${(full.warnings || []).length}`,
+          `Confidence: ${full.confidence != null ? (full.confidence * 100).toFixed(1) + '%' : '-'}`,
+          `Input quality: ${full.input_quality_score != null ? (full.input_quality_score * 100).toFixed(1) + '%' : '-'}`,
+          `Completeness: ${full.analysis_completeness_score != null ? (full.analysis_completeness_score * 100).toFixed(1) + '%' : '-'}`,
+          `Limiting factors: ${(full.limiting_factors || []).join('; ') || '(none)'}`
+        ].join('\n');
+      }
+    }
+
+    async function analyze() {
+      let data;
+      try {
+        data = JSON.parse(byId('inp').value);
+      } catch {
+        alert('Invalid JSON input');
+        return;
+      }
+      setInputMeta(data);
+      byId('inputHealth').textContent = 'Input health: JSON parsed, analysis running...';
+      const r = await fetch('/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ circuit: data })
+      });
+      if (!r.ok) {
+        alert(await r.text());
+        byId('inputHealth').textContent = 'Input health: request failed';
+        return;
+      }
+      last = await r.json();
+      const full = last.json_full || {};
+      selectedBlockIdx = null;
+
+      byId('pageTitle').textContent = full.circuit_title || 'Circuit Reasoning Engine';
+      updateSummary(full);
+      updateStatusRibbon(full);
+      refreshFilterOptions(full.blocks || []);
+      renderBlockStrip(getDisplayedBlocks(full));
+      renderGraph(full);
+      renderRegions(full);
+      renderSignal(full);
+      renderInspector();
+      renderReportView();
+      byId('inputHealth').textContent = `Input health: analyzed · ${(full.warnings || []).length} warnings`; 
+    }
+
+    function setMainTab(id) {
+      document.querySelectorAll('#mainTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === id));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      byId('tab-' + id).classList.add('active');
+    }
+
+    function setReportTab(id) {
+      reportMode = id;
+      document.querySelectorAll('#reportTabs .tab-btn').forEach((b) => b.classList.toggle('active', b.getAttribute('data-rpt') === id));
+      renderReportView();
+    }
+
+    function downloadBlob(name, text, type = 'application/json') {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type }));
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    byId('go').onclick = analyze;
+    byId('pasteDemoBtn').onclick = () => {
+      byId('inp').value = JSON.stringify(DEFAULT, null, 2);
+      setInputMeta(DEFAULT);
+    };
+    byId('resetBtn').onclick = () => {
+      last = null;
+      shownBlocks = [];
+      selectedBlockIdx = null;
+      byId('inp').value = JSON.stringify(DEFAULT, null, 2);
+      setInputMeta(DEFAULT);
+      byId('inputHealth').textContent = 'Input health: waiting for analyze';
+      byId('statusRibbon').textContent = 'Load a circuit and click Analyze Circuit.';
+      byId('blockStrip').innerHTML = '';
+      byId('regionsPanel').textContent = 'No region data yet.';
+      byId('signalPanel').textContent = 'No signal flow summary yet.';
+      byId('reportView').textContent = 'Run analysis to generate report previews.';
+      renderInspector();
+      if (cy) { cy.destroy(); cy = null; }
+    };
+
+    byId('sampleSel').onchange = async (ev) => {
+      const id = ev.target.value;
+      if (!id) return;
+      const r = await fetch('/examples/' + encodeURIComponent(id) + '/circuit.json');
+      if (!r.ok) { alert('Failed to load example'); return; }
+      const j = await r.json();
+      byId('inp').value = JSON.stringify(j, null, 2);
+      setInputMeta(j);
+      ev.target.value = '';
+    };
+
+    byId('fileIn').onchange = (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const parsed = JSON.parse(rd.result);
+          byId('inp').value = JSON.stringify(parsed, null, 2);
+          setInputMeta(parsed);
+        } catch {
+          alert('File is not valid JSON');
+        }
+      };
+      rd.readAsText(f);
+      ev.target.value = '';
+    };
+
+    byId('blockSort').onchange = () => {
+      if (!last) return;
+      const full = last.json_full || {};
+      selectedBlockIdx = null;
+      renderBlockStrip(getDisplayedBlocks(full));
+      renderInspector();
+      highlightSelectedBlock();
+    };
+    byId('blockFilter').onchange = () => {
+      if (!last) return;
+      const full = last.json_full || {};
+      selectedBlockIdx = null;
+      renderBlockStrip(getDisplayedBlocks(full));
+      renderInspector();
+      highlightSelectedBlock();
+    };
+
+    byId('mainTabs').addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-tab]');
+      if (t) setMainTab(t.getAttribute('data-tab'));
+    });
+    byId('reportTabs').addEventListener('click', (ev) => {
+      const t = ev.target.closest('[data-rpt]');
+      if (t) setReportTab(t.getAttribute('data-rpt'));
+    });
+
+    byId('exportBtn').onclick = () => {
+      if (!last) {
+        alert('Analyze a circuit first.');
+        return;
+      }
+      downloadBlob('report_full.json', JSON.stringify(last.json_full || {}, null, 2));
+    };
+
+    byId('settingsBtn').onclick = () => {
+      alert('Settings placeholder: light mode is default identity.');
+    };
+
+    (async function init() {
+      byId('inp').value = JSON.stringify(DEFAULT, null, 2);
+      setInputMeta(DEFAULT);
+      renderInspector();
+      renderReportView();
+      try {
+        const r = await fetch('/examples');
+        if (r.ok) {
+          const j = await r.json();
+          const sel = byId('sampleSel');
+          (j.examples || []).forEach(({ id }) => {
+            const o = document.createElement('option');
+            o.value = id;
+            o.textContent = id;
+            sel.appendChild(o);
+          });
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
