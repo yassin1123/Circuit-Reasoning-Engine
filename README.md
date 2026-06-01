@@ -5,6 +5,8 @@ Deterministic circuit analysis for legacy and mixed-signal netlists.
 This project turns raw connectivity into auditable engineering insight:
 **input normalization -> graph reasoning -> motif detection -> confidence + warnings -> reports + visualization**.
 
+**The current production Substrate/Tracer codebase is private because it contains proprietary product logic and active design-partner work. This public repository contains the earlier deterministic circuit reasoning engine and technical foundation used to demonstrate the core primitive**.
+
 ---
 
 ## Why this project
